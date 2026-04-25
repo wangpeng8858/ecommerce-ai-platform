@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电商智能体协同作战台 | 3384方法论</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a0e17;
+            --bg-card: #111827;
+            --bg-card-hover: #1f2937;
+            --border: #374151;
+            --text-primary: #f9fafb;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --accent-orange: #f59e0b;
+            --accent-purple: #8b5cf6;
+            --accent-red: #ef4444;
+            --accent-cyan: #06b6d4;
+            --glass-bg: rgba(17, 24, 39, 0.8);
+            --glow-blue: 0 0 20px rgba(59, 130, 246, 0.3);
+            --glow-green: 0 0 20px rgba(16, 185, 129, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* 背景动画 */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            top: -50%;
+            left: -50%;
+            background: radial-gradient(circle at 30% 30%, rgba(59, 130, 246, 0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 70%, rgba(139, 92, 246, 0.08) 0%, transparent 50%);
+            animation: bgRotate 60s linear infinite;
+        }
+
+        @keyframes bgRotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* 网格背景 */
+        .grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(59, 130, 246, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(59, 130, 246, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: 0;
+        }
+
+        /* 主容器 */
+        .main-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* 顶部导航 */
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            margin-bottom: 24px;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .logo-text {
+            font-size: 20px;
+            font-weight: 600;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 4px;
+            background: var(--bg-dark);
+            padding: 4px;
+            border-radius: 10px;
+        }
+
+        .nav-tab {
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+            border: none;
+            background: transparent;
+        }
+
+        .nav-tab:hover {
+            color: var(--text-primary);
+        }
+
+        .nav-tab.active {
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 16px;
+            width: 280px;
+        }
+
+        .search-box input {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-primary);
+            font-size: 14px;
+            width: 100%;
+        }
+
+        .search-box input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 16px;
+            background: var(--bg-dark);
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* 3384框架顶部 */
+        .framework-header {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .framework-level {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            background: var(--glass-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .framework-level:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--glow-blue);
+        }
+
+        .framework-level.l1 { border-color: var(--accent-blue); }
+        .framework-level.l2 { border-color: var(--accent-green); }
+        .framework-level.l3 { border-color: var(--accent-orange); }
+        .framework-level.l4 { border-color: var(--accent-purple); }
+
+        .framework-level.active {
+            background: var(--bg-card-hover);
+        }
+
+        .level-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .l1 .level-icon { background: rgba(59, 130, 246, 0.2); color: var(--accent-blue); }
+        .l2 .level-icon { background: rgba(16, 185, 129, 0.2); color: var(--accent-green); }
+        .l3 .level-icon { background: rgba(245, 158, 11, 0.2); color: var(--accent-orange); }
+        .l4 .level-icon { background: rgba(139, 92, 246, 0.2); color: var(--accent-purple); }
+
+        .level-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .level-name {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .level-desc {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* 主内容区域 */
+        .main-content {
+            display: grid;
+            grid-template-columns: 320px 1fr 320px;
+            gap: 24px;
+        }
+
+        /* 左侧面板 - AI角色列表 */
+        .left-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            height: calc(100vh - 220px);
+            overflow-y: auto;
+        }
+
+        .panel-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-title h3 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .panel-title .badge {
+            background: var(--accent-blue);
+            color: white;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        /* AI角色卡片 */
+        .ai-agent-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .ai-agent-card {
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ai-agent-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 4px;
+            height: 100%;
+        }
+
+        .ai-agent-card:hover {
+            background: var(--bg-card-hover);
+            transform: translateX(4px);
+        }
+
+        .ai-agent-card.active {
+            border-color: var(--accent-blue);
+        }
+
+        .ai-agent-card.active::before {
+            background: var(--accent-blue);
+        }
+
+        .ai-agent-card.product::before { background: var(--accent-green); }
+        .ai-agent-card.promo::before { background: var(--accent-orange); }
+        .ai-agent-card.content::before { background: var(--accent-purple); }
+        .ai-agent-card.calc::before { background: var(--accent-cyan); }
+        .ai-agent-card.data::before { background: var(--accent-red); }
+
+        .agent-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .agent-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .product .agent-avatar { background: rgba(16, 185, 129, 0.2); }
+        .promo .agent-avatar { background: rgba(245, 158, 11, 0.2); }
+        .content .agent-avatar { background: rgba(139, 92, 246, 0.2); }
+        .calc .agent-avatar { background: rgba(6, 182, 212, 0.2); }
+        .data .agent-avatar { background: rgba(239, 68, 68, 0.2); }
+
+        .agent-info h4 {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .agent-info .agent-level {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .agent-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .agent-tag {
+            font-size: 11px;
+            padding: 4px 10px;
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--accent-blue);
+            border-radius: 6px;
+        }
+
+        .agent-stats {
+            display: flex;
+            gap: 16px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .stat-item i {
+            font-size: 12px;
+        }
+
+        .stat-item .value {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        /* 中间区域 */
+        .center-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* 任务工作台 */
+        .workspace {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            flex: 1;
+        }
+
+        .workspace-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .workspace-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .workspace-title h2 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .workspace-title .current-agent {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            background: rgba(59, 130, 246, 0.1);
+            border-radius: 20px;
+            font-size: 13px;
+            color: var(--accent-blue);
+        }
+
+        .workspace-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .action-btn.primary {
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        .action-btn.primary:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+        }
+
+        .action-btn.secondary {
+            background: var(--bg-dark);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .action-btn.secondary:hover {
+            background: var(--bg-card-hover);
+            color: var(--text-primary);
+        }
+
+        /* 任务流程图 */
+        .task-flow {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+
+        .flow-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            min-width: 100px;
+            position: relative;
+        }
+
+        .flow-step::after {
+            content: '';
+            position: absolute;
+            right: -20px;
+            top: 20px;
+            width: 32px;
+            height: 2px;
+            background: var(--border);
+        }
+
+        .flow-step:last-child::after {
+            display: none;
+        }
+
+        .flow-step.completed::after {
+            background: var(--accent-green);
+        }
+
+        .flow-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            border: 2px solid var(--border);
+            background: var(--bg-dark);
+            transition: all 0.3s;
+        }
+
+        .flow-step.active .flow-icon {
+            border-color: var(--accent-blue);
+            background: var(--accent-blue);
+            color: white;
+            box-shadow: var(--glow-blue);
+        }
+
+        .flow-step.completed .flow-icon {
+            border-color: var(--accent-green);
+            background: var(--accent-green);
+            color: white;
+        }
+
+        .flow-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .flow-step.active .flow-label {
+            color: var(--accent-blue);
+            font-weight: 500;
+        }
+
+        /* 任务卡片网格 */
+        .task-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .task-card {
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .task-card:hover {
+            border-color: var(--accent-blue);
+            transform: translateY(-2px);
+            box-shadow: var(--glow-blue);
+        }
+
+        .task-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .task-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .task-card.scenario .task-icon { background: rgba(16, 185, 129, 0.2); }
+        .task-card.execute .task-icon { background: rgba(245, 158, 11, 0.2); }
+        .task-card.analyze .task-icon { background: rgba(139, 92, 246, 0.2); }
+        .task-card.report .task-icon { background: rgba(6, 182, 212, 0.2); }
+
+        .task-status {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .task-status.pending {
+            background: rgba(107, 114, 128, 0.2);
+            color: var(--text-muted);
+        }
+
+        .task-status.running {
+            background: rgba(59, 130, 246, 0.2);
+            color: var(--accent-blue);
+        }
+
+        .task-status.done {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--accent-green);
+        }
+
+        .task-card h4 {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .task-card p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+
+        .task-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .task-meta {
+            display: flex;
+            gap: 16px;
+        }
+
+        .task-meta span {
+            font-size: 12px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .task-action {
+            color: var(--accent-blue);
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        /* 右侧面板 */
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* 实时数据面板 */
+        .data-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        .data-panel h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .data-panel h3 i {
+            color: var(--accent-green);
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .kpi-card {
+            background: var(--bg-dark);
+            border-radius: 10px;
+            padding: 14px;
+            text-align: center;
+        }
+
+        .kpi-card .value {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .kpi-card .label {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .kpi-card.gmv .value { color: var(--accent-green); }
+        .kpi-card.order .value { color: var(--accent-blue); }
+        .kpi-card.roi .value { color: var(--accent-orange); }
+        .kpi-card.rate .value { color: var(--accent-purple); }
+
+        .kpi-trend {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            margin-left: 8px;
+        }
+
+        .kpi-trend.up { color: var(--accent-green); }
+        .kpi-trend.down { color: var(--accent-red); }
+
+        /* 协同关系图 */
+        .relation-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .relation-panel h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .relation-panel h3 i {
+            color: var(--accent-purple);
+        }
+
+        .relation-canvas {
+            position: relative;
+            height: 280px;
+            background: var(--bg-dark);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .relation-node {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            z-index: 2;
+        }
+
+        .relation-node .node-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            border: 2px solid;
+        }
+
+        .relation-node .node-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .relation-node.center .node-icon {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            border-color: var(--accent-blue);
+            color: white;
+            box-shadow: var(--glow-blue);
+        }
+
+        .relation-node.product .node-icon { border-color: var(--accent-green); background: rgba(16, 185, 129, 0.2); }
+        .relation-node.promo .node-icon { border-color: var(--accent-orange); background: rgba(245, 158, 11, 0.2); }
+        .relation-node.content .node-icon { border-color: var(--accent-purple); background: rgba(139, 92, 246, 0.2); }
+        .relation-node.calc .node-icon { border-color: var(--accent-cyan); background: rgba(6, 182, 212, 0.2); }
+
+        .relation-node.product { top: 20px; left: 50%; transform: translateX(-50%); }
+        .relation-node.promo { top: 80px; right: 20px; }
+        .relation-node.content { bottom: 80px; right: 20px; }
+        .relation-node.calc { bottom: 20px; left: 50%; transform: translateX(-50%); }
+
+        /* SVG连接线 */
+        .relation-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .relation-line {
+            stroke: var(--border);
+            stroke-width: 2;
+            fill: none;
+            stroke-dasharray: 5 5;
+            animation: dashMove 20s linear infinite;
+        }
+
+        .relation-line.active {
+            stroke: var(--accent-blue);
+            stroke-dasharray: none;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes dashMove {
+            to { stroke-dashoffset: -100; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* 快捷操作面板 */
+        .shortcut-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        .shortcut-panel h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .shortcut-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .shortcut-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: var(--bg-dark);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .shortcut-item:hover {
+            background: var(--bg-card-hover);
+        }
+
+        .shortcut-item i {
+            font-size: 16px;
+            color: var(--accent-blue);
+        }
+
+        .shortcut-item span {
+            font-size: 13px;
+            flex: 1;
+        }
+
+        .shortcut-item .shortcut-key {
+            font-size: 11px;
+            padding: 4px 8px;
+            background: var(--bg-card);
+            border-radius: 4px;
+            color: var(--text-muted);
+        }
+
+        /* 对话界面 */
+        .chat-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 400px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            z-index: 100;
+            display: none;
+        }
+
+        .chat-container.show {
+            display: block;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+        }
+
+        .chat-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .chat-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .chat-info h4 {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .chat-info span {
+            font-size: 11px;
+            color: var(--accent-green);
+        }
+
+        .chat-close {
+            margin-left: auto;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--bg-dark);
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chat-messages {
+            height: 300px;
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        .message {
+            margin-bottom: 16px;
+        }
+
+        .message.ai {
+            display: flex;
+            gap: 10px;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message-content {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .message.ai .message-content {
+            background: var(--bg-dark);
+            border-radius: 4px 12px 12px 12px;
+        }
+
+        .message.user .message-content {
+            background: var(--accent-blue);
+            border-radius: 12px 4px 12px 12px;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 10px;
+            padding: 16px;
+            background: var(--bg-card);
+            border-top: 1px solid var(--border);
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 12px 16px;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 13px;
+            outline: none;
+        }
+
+        .chat-input input:focus {
+            border-color: var(--accent-blue);
+        }
+
+        .chat-send {
+            padding: 12px 20px;
+            background: var(--accent-blue);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        /* 浮动AI按钮 */
+        .ai-float-btn {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            box-shadow: var(--glow-blue);
+            z-index: 99;
+            transition: all 0.3s;
+        }
+
+        .ai-float-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .ai-float-btn.active {
+            display: none;
+        }
+
+        /* 滚动条样式 */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* 响应式 */
+        @media (max-width: 1400px) {
+            .main-content {
+                grid-template-columns: 280px 1fr 280px;
+            }
+        }
+
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .left-panel {
+                height: auto;
+                max-height: 400px;
+            }
+
+            .ai-agent-list {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .top-nav {
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .nav-tabs {
+                width: 100%;
+                overflow-x: auto;
+            }
+
+            .framework-header {
+                justify-content: flex-start;
+                overflow-x: auto;
+                padding-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+    <div class="grid-bg"></div>
+
+    <div class="main-container">
+        <!-- 顶部导航 -->
+        <nav class="top-nav">
+            <div class="nav-left">
+                <div class="logo">
+                    <div class="logo-icon"><i class="fas fa-robot"></i></div>
+                    <span class="logo-text">电商智能体作战台</span>
+                </div>
+                <div class="nav-tabs">
+                    <button class="nav-tab active" data-tab="operation">运营中心</button>
+                    <button class="nav-tab" data-tab="campaign">大促战役</button>
+                    <button class="nav-tab" data-tab="analysis">数据分析</button>
+                    <button class="nav-tab" data-tab="settings">系统设置</button>
+                </div>
+            </div>
+            <div class="nav-right">
+                <div class="search-box">
+                    <i class="fas fa-search" style="color: var(--text-muted);"></i>
+                    <input type="text" placeholder="搜索任务、技能卡片、场景...">
+                </div>
+                <div class="user-info">
+                    <div class="user-avatar"><i class="fas fa-user"></i></div>
+                    <span class="user-name">运营总监</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- 3384框架导航 -->
+        <div class="framework-header">
+            <div class="framework-level l1 active" data-level="l1">
+                <div class="level-icon"><i class="fas fa-compass"></i></div>
+                <div class="level-info">
+                    <span class="level-name">L1 定方向</span>
+                    <span class="level-desc">AI看势·AI选位·AI筑墙</span>
+                </div>
+            </div>
+            <div class="framework-level l2" data-level="l2">
+                <div class="level-icon"><i class="fas fa-cogs"></i></div>
+                <div class="level-info">
+                    <span class="level-name">L2 建引擎</span>
+                    <span class="level-desc">产品力·营销力·运营力</span>
+                </div>
+            </div>
+            <div class="framework-level l3" data-level="l3">
+                <div class="level-icon"><i class="fas fa-rocket"></i></div>
+                <div class="level-info">
+                    <span class="level-name">L3 拿结果</span>
+                    <span class="level-desc">8步执行·战役复盘</span>
+                </div>
+            </div>
+            <div class="framework-level l4" data-level="l4">
+                <div class="level-icon"><i class="fas fa-shield-alt"></i></div>
+                <div class="level-info">
+                    <span class="level-name">L4 落到地</span>
+                    <span class="level-desc">战略解码·月度校准</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主内容 -->
+        <div class="main-content">
+            <!-- 左侧 - AI角色列表 -->
+            <div class="left-panel">
+                <div class="panel-title">
+                    <h3><i class="fas fa-users"></i> AI智能体矩阵</h3>
+                    <span class="badge">5个角色</span>
+                </div>
+                <div class="ai-agent-list">
+                    <div class="ai-agent-card product active" data-agent="product">
+                        <div class="agent-header">
+                            <div class="agent-avatar">🎯</div>
+                            <div class="agent-info">
+                                <h4>AI选品官</h4>
+                                <span class="agent-level">L2-产品力</span>
+                            </div>
+                        </div>
+                        <div class="agent-tags">
+                            <span class="agent-tag">五维选品</span>
+                            <span class="agent-tag">竞品对标</span>
+                            <span class="agent-tag">测款决策</span>
+                        </div>
+                        <div class="agent-stats">
+                            <div class="stat-item">
+                                <i class="fas fa-check-circle"></i>
+                                <span class="value">128</span> 次决策
+                            </div>
+                            <div class="stat-item">
+                                <i class="fas fa-clock"></i>
+                                <span class="value">3.2s</span> 平均响应
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ai-agent-card promo" data-agent="promo">
+                        <div class="agent-header">
+                            <div class="agent-avatar">📈</div>
+                            <div class="agent-info">
+                                <h4>AI推广助手</h4>
+                                <span class="agent-level">L2-营销力</span>
+                            </div>
+                        </div>
+                        <div class="agent-tags">
+                            <span class="agent-tag">直通车诊断</span>
+                            <span class="agent-tag">人群优化</span>
+                            <span class="agent-tag">ROI分析</span>
+                        </div>
+                        <div class="agent-stats">
+                            <div class="stat-item">
+                                <i class="fas fa-check-circle"></i>
+                                <span class="value">256</span> 次诊断
+                            </div>
+                            <div class="stat-item">
+                                <i class="fas fa-clock"></i>
+                                <span class="value">8.5s</span> 平均响应
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ai-agent-card content" data-agent="content">
+                        <div class="agent-header">
+                            <div class="agent-avatar">✍️</div>
+                            <div class="agent-info">
+                                <h4>AI内容官</h4>
+                                <span class="agent-level">L2-营销力</span>
+                            </div>
+                        </div>
+                        <div class="agent-tags">
+                            <span class="agent-tag">主图优化</span>
+                            <span class="agent-tag">短视频脚本</span>
+                            <span class="agent-tag">直播话术</span>
+                        </div>
+                        <div class="agent-stats">
+                            <div class="stat-item">
+                                <i class="fas fa-check-circle"></i>
+                                <span class="value">89</span> 次创作
+                            </div>
+                            <div class="stat-item">
+                                <i class="fas fa-clock"></i>
+                                <span class="value">15s</span> 平均响应
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ai-agent-card calc" data-agent="calc">
+                        <div class="agent-header">
+                            <div class="agent-avatar">🧮</div>
+                            <div class="agent-info">
+                                <h4>AI算账官</h4>
+                                <span class="agent-level">L2-运营力</span>
+                            </div>
+                        </div>
+                        <div class="agent-tags">
+                            <span class="agent-tag">目标拆解</span>
+                            <span class="agent-tag">ROI测算</span>
+                            <span class="agent-tag">预算分配</span>
+                        </div>
+                        <div class="agent-stats">
+                            <div class="stat-item">
+                                <i class="fas fa-check-circle"></i>
+                                <span class="value">64</span> 次算账
+                            </div>
+                            <div class="stat-item">
+                                <i class="fas fa-clock"></i>
+                                <span class="value">5s</span> 平均响应
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ai-agent-card data" data-agent="data">
+                        <div class="agent-header">
+                            <div class="agent-avatar">📊</div>
+                            <div class="agent-info">
+                                <h4>AI诊断官</h4>
+                                <span class="agent-level">L2-运营力</span>
+                            </div>
+                        </div>
+                        <div class="agent-tags">
+                            <span class="agent-tag">数据监控</span>
+                            <span class="agent-tag">异常预警</span>
+                            <span class="agent-tag">竞品追踪</span>
+                        </div>
+                        <div class="agent-stats">
+                            <div class="stat-item">
+                                <i class="fas fa-check-circle"></i>
+                                <span class="value">512</span> 次诊断
+                            </div>
+                            <div class="stat-item">
+                                <i class="fas fa-clock"></i>
+                                <span class="value">2s</span> 平均响应
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 中间 - 任务工作台 -->
+            <div class="center-panel">
+                <div class="workspace">
+                    <div class="workspace-header">
+                        <div class="workspace-title">
+                            <h2>智能体任务工作台</h2>
+                            <div class="current-agent">
+                                <span>🎯</span>
+                                <span>AI选品官</span>
+                            </div>
+                        </div>
+                        <div class="workspace-actions">
+                            <button class="action-btn secondary">
+                                <i class="fas fa-history"></i> 历史任务
+                            </button>
+                            <button class="action-btn primary">
+                                <i class="fas fa-plus"></i> 新建任务
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 任务流程 -->
+                    <div class="task-flow">
+                        <div class="flow-step completed">
+                            <div class="flow-icon"><i class="fas fa-check"></i></div>
+                            <span class="flow-label">市场分析</span>
+                        </div>
+                        <div class="flow-step completed">
+                            <div class="flow-icon"><i class="fas fa-check"></i></div>
+                            <span class="flow-label">竞品调研</span>
+                        </div>
+                        <div class="flow-step active">
+                            <div class="flow-icon"><i class="fas fa-spinner fa-spin"></i></div>
+                            <span class="flow-label">选品决策</span>
+                        </div>
+                        <div class="flow-step">
+                            <div class="flow-icon">4</div>
+                            <span class="flow-label">测款验证</span>
+                        </div>
+                        <div class="flow-step">
+                            <div class="flow-icon">5</div>
+                            <span class="flow-label">爆款孵化</span>
+                        </div>
+                        <div class="flow-step">
+                            <div class="flow-icon">6</div>
+                            <span class="flow-label">复盘优化</span>
+                        </div>
+                    </div>
+
+                    <!-- 任务卡片 -->
+                    <div class="task-grid">
+                        <!-- 场景类任务 -->
+                        <div class="task-card scenario">
+                            <div class="task-card-header">
+                                <div class="task-icon">🎯</div>
+                                <span class="task-status running">执行中</span>
+                            </div>
+                            <h4>五维选品筛查</h4>
+                            <p>从市场容量、竞争度、毛利率、供应链、趋势五个维度快速评估品类潜力</p>
+                            <div class="task-footer">
+                                <div class="task-meta">
+                                    <span><i class="fas fa-layer-group"></i> T-PRO-01</span>
+                                    <span><i class="fas fa-clock"></i> 3.2s</span>
+                                </div>
+                                <span class="task-action">查看详情 →</span>
+                            </div>
+                        </div>
+
+                        <div class="task-card execute">
+                            <div class="task-card-header">
+                                <div class="task-icon">📊</div>
+                                <span class="task-status pending">待执行</span>
+                            </div>
+                            <h4>竞品对标分析</h4>
+                            <p>系统性拆解TOP竞品的价格、流量、内容策略，找到差异化突破口</p>
+                            <div class="task-footer">
+                                <div class="task-meta">
+                                    <span><i class="fas fa-layer-group"></i> T-PRO-02</span>
+                                    <span><i class="fas fa-clock"></i> 8.5s</span>
+                                </div>
+                                <span class="task-action">立即执行 →</span>
+                            </div>
+                        </div>
+
+                        <div class="task-card analyze">
+                            <div class="task-card-header">
+                                <div class="task-icon">💰</div>
+                                <span class="task-status done">已完成</span>
+                            </div>
+                            <h4>定价策略分析</h4>
+                            <p>基于成本、竞品、价值三维模型，智能推荐最优定价区间</p>
+                            <div class="task-footer">
+                                <div class="task-meta">
+                                    <span><i class="fas fa-layer-group"></i> T-PRO-04</span>
+                                    <span><i class="fas fa-clock"></i> 5s</span>
+                                </div>
+                                <span class="task-action">查看报告 →</span>
+                            </div>
+                        </div>
+
+                        <div class="task-card report">
+                            <div class="task-card-header">
+                                <div class="task-icon">📈</div>
+                                <span class="task-status pending">待执行</span>
+                            </div>
+                            <h4>测款周期管理</h4>
+                            <p>标准化测款流程，自动追踪数据并给出淘汰或放量决策建议</p>
+                            <div class="task-footer">
+                                <div class="task-meta">
+                                    <span><i class="fas fa-layer-group"></i> T-PRO-05</span>
+                                    <span><i class="fas fa-clock"></i> 12s</span>
+                                </div>
+                                <span class="task-action">立即执行 →</span>
+                            </div>
+                        </div>
+
+                        <div class="task-card scenario">
+                            <div class="task-card-header">
+                                <div class="task-icon">⭐</div>
+                                <span class="task-status pending">待执行</span>
+                            </div>
+                            <h4>SKU结构设计</h4>
+                            <p>规划引流款、利润款、形象款的配比结构，优化货盘整体ROI</p>
+                            <div class="task-footer">
+                                <div class="task-meta">
+                                    <span><i class="fas fa-layer-group"></i> T-PRO-08</span>
+                                    <span><i class="fas fa-clock"></i> 6s</span>
+                                </div>
+                                <span class="task-action">立即执行 →</span>
+                            </div>
+                        </div>
+
+                        <div class="task-card analyze">
+                            <div class="task-card-header">
+                                <div class="task-icon">🔍</div>
+                                <span class="task-status done">已完成</span>
+                            </div>
+                            <h4>库存预警模型</h4>
+                            <p>基于销量预测计算安全库存，自动触发补货提醒避免断货</p>
+                            <div class="task-footer">
+                                <div class="task-meta">
+                                    <span><i class="fas fa-layer-group"></i> T-PRO-09</span>
+                                    <span><i class="fas fa-clock"></i> 2s</span>
+                                </div>
+                                <span class="task-action">查看详情 →</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧面板 -->
+            <div class="right-panel">
+                <!-- KPI数据 -->
+                <div class="data-panel">
+                    <h3><i class="fas fa-chart-line"></i> 实时经营数据</h3>
+                    <div class="kpi-grid">
+                        <div class="kpi-card gmv">
+                            <div class="value">¥128.5万</div>
+                            <div class="label">今日GMV <span class="kpi-trend up"><i class="fas fa-arrow-up"></i> 12.3%</span></div>
+                        </div>
+                        <div class="kpi-card order">
+                            <div class="value">1,847</div>
+                            <div class="label">订单量 <span class="kpi-trend up"><i class="fas fa-arrow-up"></i> 8.7%</span></div>
+                        </div>
+                        <div class="kpi-card roi">
+                            <div class="value">3.8x</div>
+                            <div class="label">广告ROI <span class="kpi-trend down"><i class="fas fa-arrow-down"></i> 0.2</span></div>
+                        </div>
+                        <div class="kpi-card rate">
+                            <div class="value">4.85</div>
+                            <div class="label">店铺评分</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 协同关系图 -->
+                <div class="relation-panel">
+                    <h3><i class="fas fa-project-diagram"></i> 智能体协同网络</h3>
+                    <div class="relation-canvas">
+                        <svg class="relation-svg" viewBox="0 0 300 280">
+                            <!-- 连接线 -->
+                            <path class="relation-line active" d="M150,50 L150,120" />
+                            <path class="relation-line" d="M150,120 L250,160" />
+                            <path class="relation-line" d="M250,160 L150,230" />
+                            <path class="relation-line active" d="M150,230 L50,160" />
+                            <path class="relation-line" d="M50,160 L150,120" />
+                            <!-- 横向连接 -->
+                            <path class="relation-line" d="M50,160 L250,160" />
+                        </svg>
+                        <div class="relation-node center">
+                            <div class="node-icon"><i class="fas fa-brain"></i></div>
+                            <span class="node-label">运营大脑</span>
+                        </div>
+                        <div class="relation-node product">
+                            <div class="node-icon">🎯</div>
+                            <span class="node-label">AI选品官</span>
+                        </div>
+                        <div class="relation-node promo">
+                            <div class="node-icon">📈</div>
+                            <span class="node-label">AI推广助手</span>
+                        </div>
+                        <div class="relation-node content">
+                            <div class="node-icon">✍️</div>
+                            <span class="node-label">AI内容官</span>
+                        </div>
+                        <div class="relation-node calc">
+                            <div class="node-icon">🧮</div>
+                            <span class="node-label">AI算账官</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 快捷操作 -->
+                <div class="shortcut-panel">
+                    <h3><i class="fas fa-bolt"></i> 快捷操作</h3>
+                    <div class="shortcut-list">
+                        <div class="shortcut-item">
+                            <i class="fas fa-play"></i>
+                            <span>启动每日数据监控</span>
+                            <span class="shortcut-key">Ctrl+D</span>
+                        </div>
+                        <div class="shortcut-item">
+                            <i class="fas fa-file-alt"></i>
+                            <span>生成运营日报</span>
+                            <span class="shortcut-key">Ctrl+R</span>
+                        </div>
+                        <div class="shortcut-item">
+                            <i class="fas fa-search"></i>
+                            <span>竞品数据采集</span>
+                            <span class="shortcut-key">Ctrl+C</span>
+                        </div>
+                        <div class="shortcut-item">
+                            <i class="fas fa-calculator"></i>
+                            <span>大促预算测算</span>
+                            <span class="shortcut-key">Ctrl+B</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI对话浮窗 -->
+    <div class="chat-container" id="chatContainer">
+        <div class="chat-header">
+            <div class="chat-avatar"><i class="fas fa-robot"></i></div>
+            <div class="chat-info">
+                <h4>AI选品官</h4>
+                <span><i class="fas fa-circle"></i> 在线</span>
+            </div>
+            <button class="chat-close" onclick="toggleChat()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="chat-messages">
+            <div class="message ai">
+                <div class="message-content">
+                    您好！我是AI选品官，基于3384方法论的L2-产品力模块。我可以帮助您进行五维选品筛查、竞品对标分析、定价策略决策等。请问有什么可以帮您？
+                </div>
+            </div>
+        </div>
+        <div class="chat-input">
+            <input type="text" placeholder="输入您的问题..." id="chatInput">
+            <button class="chat-send" onclick="sendMessage()">发送</button>
+        </div>
+    </div>
+
+    <!-- 浮动AI按钮 -->
+    <button class="ai-float-btn" id="aiFloatBtn" onclick="toggleChat()">
+        <i class="fas fa-comment-dots"></i>
+    </button>
+
+    <script>
+        // Tab切换
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // 3384框架切换
+        document.querySelectorAll('.framework-level').forEach(level => {
+            level.addEventListener('click', function() {
+                document.querySelectorAll('.framework-level').forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // AI角色切换
+        document.querySelectorAll('.ai-agent-card').forEach(card => {
+            card.addEventListener('click', function() {
+                document.querySelectorAll('.ai-agent-card').forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // 任务卡片点击
+        document.querySelectorAll('.task-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const title = this.querySelector('h4').textContent;
+                const status = this.querySelector('.task-status');
+                if (status.classList.contains('pending')) {
+                    status.classList.remove('pending');
+                    status.classList.add('running');
+                    status.textContent = '执行中';
+                } else if (status.classList.contains('running')) {
+                    status.classList.remove('running');
+                    status.classList.add('done');
+                    status.textContent = '已完成';
+                }
+            });
+        });
+
+        // 聊天功能
+        function toggleChat() {
+            const chat = document.getElementById('chatContainer');
+            const btn = document.getElementById('aiFloatBtn');
+            chat.classList.toggle('show');
+            btn.classList.toggle('active');
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+
+            const messagesContainer = document.querySelector('.chat-messages');
+            
+            // 添加用户消息
+            const userMsg = document.createElement('div');
+            userMsg.className = 'message user';
+            userMsg.innerHTML = `<div class="message-content">${message}</div>`;
+            messagesContainer.appendChild(userMsg);
+
+            input.value = '';
+
+            // AI回复
+            setTimeout(() => {
+                const aiMsg = document.createElement('div');
+                aiMsg.className = 'message ai';
+                
+                let response = '';
+                if (message.includes('选品') || message.includes('选')) {
+                    response = '根据五维选品筛查法，我建议从以下维度评估：①市场容量（搜索量>1000）、②竞争度（TOP10销量集中度<60%）、③毛利率（>30%）、④供应链稳定性、⑤趋势指数。建议您上传竞品数据，我可以帮您生成对比分析报告。';
+                } else if (message.includes('推广') || message.includes('ROI') || message.includes('直通车')) {
+                    response = '当前您的广告ROI为3.8x，略低于类目均值4.2x。建议：①降低ROI<1的计划出价、②测试高ROI人群包、③优化CTR<3%的创意。具体诊断报告已生成，是否需要查看？';
+                } else if (message.includes('算账') || message.includes('预算')) {
+                    response = '根据您设定的Q2目标GMV 500万，我拆解如下：月均166万，日均5.5万。按转化率4%、客单价120元计算，需日均UV 11458。建议分配：直通车40%、万相台30%、活动流量30%。';
+                } else {
+                    response = '收到！我已记录您的需求。基于3384方法论，我可以帮您：①定方向（看势/选位/筑墙）、②建引擎（产品/营销/运营）、③拿结果（8步执行）、④落到地（战略解码）。请告诉我具体场景，我来推荐对应的技能卡片组合。';
+                }
+
+                aiMsg.innerHTML = `<div class="message-content">${response}</div>`;
+                messagesContainer.appendChild(aiMsg);
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }, 1000);
+        }
+
+        // 回车发送
+        document.getElementById('chatInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // 快捷键支持
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey) {
+                switch(e.key.toLowerCase()) {
+                    case 'd':
+                        e.preventDefault();
+                        alert('启动每日数据监控...');
+                        break;
+                    case 'r':
+                        e.preventDefault();
+                        alert('生成运营日报...');
+                        break;
+                    case 'c':
+                        e.preventDefault();
+                        alert('启动竞品数据采集...');
+                        break;
+                    case 'b':
+                        e.preventDefault();
+                        alert('启动大促预算测算...');
+                        break;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
